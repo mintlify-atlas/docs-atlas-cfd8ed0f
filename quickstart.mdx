@@ -1,80 +1,135 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get Optio running locally and complete your first task in under 15 minutes."
 ---
 
-## Get started in three steps
+This guide gets you from zero to a running Optio instance with your first task completed. Optio runs entirely on your local Kubernetes cluster — no external services required to get started.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have the following installed:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Docker Desktop** with Kubernetes enabled — go to **Settings → Kubernetes → Enable Kubernetes**
+- **Node.js 22+** and **pnpm 10+**
+- **Helm** — install with `brew install helm` on macOS
 
-### Step 2: Deploy your changes
+<Note>
+  Kubernetes must be running before you start. Verify with `kubectl cluster-info`. If you see a connection error, open Docker Desktop and confirm Kubernetes is enabled and the status indicator is green.
+</Note>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Setup
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Clone the repository and run the setup script">
+    Clone Optio and run the one-command setup script:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    git clone https://github.com/jonwiggins/optio.git && cd optio
+    ./scripts/setup-local.sh
+    ```
 
-### Step 3: Go live
+    The setup script handles everything in sequence:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    1. Installs Node.js dependencies with `pnpm install`
+    2. Builds all agent Docker images (`optio-base`, `optio-node`, `optio-python`, `optio-go`, `optio-rust`, `optio-full`)
+    3. Builds the API and web Docker images
+    4. Installs `metrics-server` into your cluster for resource usage display
+    5. Deploys the full stack to the `optio` namespace via Helm
+
+    This takes a few minutes on first run — mostly image build time. When it completes, you'll see:
+
+    ```
+    === Setup Complete ===
+
+    Services:
+      Web UI ...... http://localhost:30310
+      API ......... http://localhost:30400
+    ```
+  </Step>
+
+  <Step title="Open the web UI">
+    Open [http://localhost:30310](http://localhost:30310) in your browser.
+
+    <Note>
+      The local setup disables authentication by default, so you'll be signed in automatically as a local dev user. No login is required.
+    </Note>
+
+    If the page doesn't load immediately, wait 10–15 seconds for the pods to finish starting. You can check pod status with:
+
+    ```bash
+    kubectl get pods -n optio
+    ```
+
+    All pods should show `Running` before proceeding.
+  </Step>
+
+  <Step title="Complete the setup wizard">
+    The first time you open the UI, Optio redirects you to the setup wizard at `/setup`. The wizard walks you through three configuration steps:
+
+    **1. GitHub access** — paste a GitHub personal access token with `repo` scope. This is used to clone repositories, open PRs, poll CI status, and close issues.
+
+    **2. Agent credentials** — choose how to authenticate with your AI agent:
+
+    - **API key** — paste your `ANTHROPIC_API_KEY` or OpenAI API key. Simple pay-per-use.
+    - **OAuth token** — for Claude Max or Pro subscribers. Run the one-liner shown in the wizard to extract your token from the macOS Keychain, then paste it. This gives Optio access to your subscription.
+
+    **3. Add your first repository** — paste the GitHub URL of a repository you want Optio to work on. Optio detects the language and selects the appropriate agent image automatically (Node, Python, Go, Rust, or full).
+
+    <Tip>
+      Start with a low-stakes repository — a personal project or a repo with a good test suite. This makes it easy to verify that the agent's output is correct before enabling auto-merge.
+    </Tip>
+  </Step>
+
+  <Step title="Create your first task and watch it run">
+    Once setup is complete, go to **Tasks → New Task**.
+
+    Fill in:
+    - **Title** — a short description of what to do (e.g., "Add input validation to the signup form")
+    - **Repository** — select the repo you just added
+    - **Description** — a clear explanation of the change you want. The more context you provide, the better the agent's output.
+
+    Click **Create Task**. Optio queues the task immediately.
+
+    You'll be taken to the task detail page where you can watch:
+    - The pipeline progress bar moving through **Queued → Provisioning → Running → PR Opened**
+    - Live agent logs streaming in real time
+    - The PR URL appearing as soon as the agent opens one
+
+    Once a PR is open, Optio's PR watcher takes over — polling GitHub every 30 seconds for CI status and review state.
+  </Step>
+</Steps>
+
+## Updating
+
+To pull the latest code and redeploy:
+
+```bash
+./scripts/update-local.sh
+```
+
+This pulls the latest commits, rebuilds the API and web images, applies any Helm chart changes, and rolling-restarts the deployments.
+
+## Teardown
+
+To remove Optio from your cluster entirely:
+
+```bash
+helm uninstall optio -n optio
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="How It Works" icon="diagram-project" href="/how-it-works">
+    Understand the full task lifecycle and feedback loop in detail.
+  </Card>
+  <Card title="Managing Tasks" icon="list-check" href="/features/tasks">
+    Learn how to prioritize tasks, retry failures, and use bulk operations.
+  </Card>
+  <Card title="Repository configuration" icon="sliders" href="/features/repositories">
+    Configure per-repo model, prompt template, concurrency, and container image.
+  </Card>
+  <Card title="GitHub & Linear" icon="plug" href="/integrations/github">
+    Assign GitHub Issues and Linear tickets directly to Optio.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

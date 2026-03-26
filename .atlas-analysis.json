@@ -1,0 +1,115 @@
+{
+  "projectType": "saas",
+  "projectName": "Optio",
+  "projectDescription": "Workflow orchestration for AI coding agents that turns tasks into merged pull requests — handling provisioning, execution, CI feedback, code review, and auto-merge automatically.",
+  "theme": "aspen",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-it-works"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/tasks",
+              "features/feedback-loop",
+              "features/repositories",
+              "features/code-review",
+              "features/interactive-sessions"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/github",
+              "integrations/linear",
+              "integrations/agents",
+              "integrations/webhooks"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "operations/costs",
+              "operations/schedules",
+              "operations/workflows",
+              "operations/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Deployment",
+        "groups": [
+          {
+            "group": "Self-Hosting",
+            "pages": [
+              "deployment/overview",
+              "deployment/local",
+              "deployment/production",
+              "deployment/helm-reference"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/environment-variables",
+              "configuration/authentication",
+              "configuration/agent-images",
+              "configuration/security"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Autonomous feedback loop — auto-resumes agents on CI failures, merge conflicts, and review feedback",
+    "Pod-per-repo Kubernetes architecture with git worktree isolation for concurrent tasks",
+    "Code review agent — automatically launches a review agent as a subtask with configurable model and prompt",
+    "Per-repo configuration — model, prompt template, container image, concurrency limits, and setup commands",
+    "GitHub Issues and Linear ticket intake — assign issues to Optio directly from the UI",
+    "Real-time dashboard — live log streaming, pipeline progress, cost analytics, and cluster health",
+    "Multi-provider OAuth (GitHub, Google, GitLab) with workspace-based multi-tenancy",
+    "Interactive sessions with xterm.js terminal and Claude Code chat interface"
+  ],
+  "publicApiSurface": [
+    "POST /api/tasks — create a new task",
+    "GET /api/tasks — list tasks with filters",
+    "GET /api/tasks/:id — get task details",
+    "POST /api/tasks/:id/review — manually trigger code review",
+    "POST /api/tasks/:id/resume — resume a needs_attention or failed task",
+    "POST /api/tasks/bulk/retry-failed — retry all failed tasks",
+    "POST /api/tasks/bulk/cancel-active — cancel all running and queued tasks",
+    "POST /api/tasks/reorder — reorder task priorities",
+    "GET /api/repos — list repositories",
+    "POST /api/repos — add a repository",
+    "GET /api/issues — browse GitHub Issues across repos",
+    "POST /api/issues/assign — assign a GitHub Issue to Optio",
+    "GET /api/analytics/costs — cost analytics with daily/repo/type breakdowns",
+    "GET /api/sessions — list interactive sessions",
+    "POST /api/sessions — create an interactive session",
+    "GET /api/auth/me — current user profile",
+    "GET /api/auth/providers — list enabled OAuth providers",
+    "GET /api/cluster — Kubernetes cluster status",
+    "GET /api/secrets — list secrets",
+    "POST /api/secrets — create an encrypted secret",
+    "GET /api/webhooks — webhook configuration",
+    "GET /api/schedules — scheduled/recurring task management",
+    "WS /ws/logs/:taskId — live log streaming",
+    "WS /ws/events — global event stream",
+    "WS /ws/sessions/:id/terminal — interactive terminal",
+    "WS /ws/sessions/:id/chat — interactive Claude Code chat"
+  ]
+}

@@ -1,97 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Welcome to Optio"
+description: "Workflow orchestration for AI coding agents. Submit a task, get a merged PR — no babysitting required."
 ---
 
-## Setting up
+Optio turns coding tasks into merged pull requests. Assign a task from the web UI, a GitHub Issue, or a Linear ticket, and Optio handles everything: provisioning an isolated environment, running an AI agent, opening a PR, monitoring CI, triggering code review, auto-fixing failures, and merging when everything passes.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get Optio running locally in minutes with Docker Desktop and Kubernetes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="How It Works" icon="diagram-project" href="/how-it-works">
+    Understand the task lifecycle from intake to merged PR.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Managing Tasks" icon="list-check" href="/features/tasks">
+    Create, prioritize, and track coding tasks across your repositories.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Feedback Loop" icon="arrows-rotate" href="/features/feedback-loop">
+    See how Optio automatically handles CI failures, conflicts, and review feedback.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Optio does
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Submit a task">
+    Describe what needs to be done — through the web UI, by assigning a GitHub Issue, or by syncing a Linear ticket.
+  </Step>
+  <Step title="Agent runs in isolation">
+    Optio provisions a Kubernetes pod for your repository, creates a git worktree, and runs Claude Code or OpenAI Codex with your configured prompt and model.
+  </Step>
+  <Step title="PR is opened">
+    The agent writes code, commits, and opens a pull request. Optio streams live logs to the dashboard so you can follow along.
+  </Step>
+  <Step title="Feedback loop closes">
+    If CI fails, Optio resumes the agent with the failure context. If a reviewer requests changes, the agent picks up the comments and pushes a fix. When everything passes, the PR is squash-merged and the issue is closed.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Explore the docs
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Repositories" icon="code-branch" href="/features/repositories">
+    Configure per-repo settings: model, prompt template, concurrency, and container image.
+  </Card>
+  <Card title="Code Review" icon="magnifying-glass-code" href="/features/code-review">
+    Automatically launch a review agent on CI pass or PR open.
+  </Card>
+  <Card title="GitHub & Linear" icon="plug" href="/integrations/github">
+    Integrate with GitHub Issues and Linear for seamless ticket-to-PR workflows.
+  </Card>
+  <Card title="Cost Analytics" icon="chart-line" href="/operations/costs">
+    Track per-task and per-repo AI usage costs with daily breakdowns.
+  </Card>
+  <Card title="Deploy to Production" icon="server" href="/deployment/production">
+    Deploy Optio to any Kubernetes cluster using the included Helm chart.
+  </Card>
+  <Card title="Interactive Sessions" icon="terminal" href="/features/interactive-sessions">
+    Open a live terminal or chat session directly in a repo pod.
+  </Card>
+</CardGroup>

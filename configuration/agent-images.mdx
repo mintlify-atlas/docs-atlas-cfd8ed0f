@@ -1,0 +1,176 @@
+---
+title: "Agent Container Images"
+description: "Choose and configure the container image used to run AI agents for each repository."
+---
+
+Optio runs each AI agent inside a Docker container in Kubernetes. When a task starts, Optio provisions a pod for the repository, clones the code, and runs the agent process inside that pod. The container image you choose for a repository determines which languages and tools are available to the agent.
+
+## Image presets
+
+Optio ships six presets. All presets include Claude Code, the GitHub CLI (`gh`), `git`, `curl`, `wget`, `jq`, and common Unix utilities. All run as a non-root `agent` user on Ubuntu 24.04.
+
+<Tabs>
+  <Tab title="base">
+    **Image:** `optio-base:latest`
+
+    The foundation for all other presets. Use this for repositories that don't need a specific language runtime, or as a starting point for custom images.
+
+    Includes:
+    - Ubuntu 24.04
+    - `git`, `curl`, `wget`, `jq`, `unzip`, `openssh-client`
+    - GitHub CLI (`gh`)
+    - Node.js 22 (required by Claude Code)
+    - `pnpm` 10 (via corepack)
+    - Python 3 (minimal, for internal tooling)
+    - Claude Code (`@anthropic-ai/claude-code`)
+  </Tab>
+  <Tab title="node">
+    **Image:** `optio-node:latest`
+
+    Everything in `base`, plus a full Node.js development environment.
+
+    Adds:
+    - `bun`
+    - `yarn` and `pnpm` (via corepack, already in base)
+    - `build-essential` and `python3-dev` for native module compilation
+
+    **Auto-detected** when the repository root contains `package.json`.
+  </Tab>
+  <Tab title="python">
+    **Image:** `optio-python:latest`
+
+    Everything in `base`, plus a full Python development environment.
+
+    Adds:
+    - Python 3 (`python3-full`, `pip`, `venv`, `dev` headers)
+    - `uv` and `uvx` (fast Python package manager)
+    - `poetry`
+    - `build-essential`
+
+    **Auto-detected** when the repository root contains `pyproject.toml`, `setup.py`, or `requirements.txt`.
+  </Tab>
+  <Tab title="go">
+    **Image:** `optio-go:latest`
+
+    Everything in `base`, plus a complete Go toolchain.
+
+    Adds:
+    - Go 1.23.4
+    - `protoc` (protobuf compiler)
+    - `protoc-gen-go`, `protoc-gen-go-grpc`, `gopls`
+
+    **Auto-detected** when the repository root contains `go.mod`.
+  </Tab>
+  <Tab title="rust">
+    **Image:** `optio-rust:latest`
+
+    Everything in `base`, plus the Rust toolchain.
+
+    Adds:
+    - Rust (via `rustup`)
+    - `cargo`
+    - `cargo-watch`, `cargo-nextest`
+    - `build-essential`, `pkg-config`, `libssl-dev`
+
+    **Auto-detected** when the repository root contains `Cargo.toml`.
+  </Tab>
+  <Tab title="full">
+    **Image:** `optio-full:latest`
+
+    All language runtimes combined. Use this for polyglot repositories or when auto-detection selects multiple languages.
+
+    Includes everything from `base`, plus:
+    - Node.js package managers (`bun`, `yarn`, `pnpm`)
+    - Python full toolchain (`uv`, `poetry`, `pip`, `venv`)
+    - Go 1.23.4 with protobuf tools
+    - Rust with `cargo`, `cargo-watch`, `cargo-nextest`
+    - `postgresql-client`, `redis-tools`, `docker.io`
+    - `build-essential`, `pkg-config`, `libssl-dev`, `protobuf-compiler`
+
+    **Auto-detected** when the repository root contains files for more than one language.
+  </Tab>
+</Tabs>
+
+## Auto-detection
+
+When you add a repository to Optio, it inspects the repository's root-level files via the GitHub API and automatically selects the most appropriate preset:
+
+| Root file | Selected preset |
+|---|---|
+| `package.json` | `node` |
+| `go.mod` | `go` |
+| `Cargo.toml` | `rust` |
+| `pyproject.toml`, `setup.py`, or `requirements.txt` | `python` |
+| Multiple language markers | `full` |
+| None of the above | `base` |
+
+You can override the auto-detected preset at any time from the repository settings page.
+
+## Building the images
+
+For local development or self-hosted deployments, build all presets with the included script:
+
+```bash
+./images/build.sh
+```
+
+This builds `optio-base` first (since the other images depend on it), then builds `optio-node`, `optio-python`, `optio-go`, and `optio-rust` in parallel, and finally builds `optio-full`. It also tags `optio-base:latest` as `optio-agent:latest` as the default fallback.
+
+For production deployments, push the built images to a container registry and set the pull policy accordingly:
+
+```yaml values.yaml
+agent:
+  image:
+    repository: ghcr.io/your-org/optio-agent-node
+    tag: latest
+    pullPolicy: IfNotPresent
+```
+
+## Custom images
+
+You can specify any Docker image per repository from the repository settings page. The image must include Claude Code (`@anthropic-ai/claude-code`) and a compatible entrypoint.
+
+For most cases, the recommended approach is to build from one of the official presets as a base:
+
+```dockerfile
+FROM optio-node:latest
+
+USER root
+# Install additional tools
+RUN apt-get update && apt-get install -y <your-tools> && rm -rf /var/lib/apt/lists/*
+
+USER agent
+```
+
+## Repository setup script
+
+For per-repository customization, create a `.optio/setup.sh` file in the root of the repository. Optio runs this script inside the pod after cloning the repository, before any tasks start.
+
+Use this for steps that are specific to the project — for example, installing dependencies or configuring environment-specific files:
+
+```bash .optio/setup.sh
+#!/bin/bash
+set -euo pipefail
+
+# Install dependencies on pod startup so they are available for all tasks
+npm ci
+```
+
+Because pods use a persistent volume, tools and packages installed by `setup.sh` survive pod restarts and are available to every subsequent task without re-installation.
+
+## Persistent volumes
+
+Each repository pod is backed by a Kubernetes PersistentVolumeClaim (PVC). The default size is **10Gi**. This means:
+
+- The repository clone persists between tasks — no re-cloning on each task.
+- Dependencies installed by `setup.sh` or by the agent persist across pod restarts.
+- Each pod *instance* gets its own PVC. If a repository is scaled to multiple pod instances, each instance has an independent volume.
+
+To change the default PVC size:
+
+```yaml values.yaml
+agent:
+  pvc:
+    size: 20Gi
+    storageClass: ""  # Leave empty to use the cluster default
+```

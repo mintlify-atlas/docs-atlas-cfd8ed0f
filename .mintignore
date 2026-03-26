@@ -5,3 +5,10 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Unused starter kit files (not in navigation)
+essentials/
+ai-tools/
+api-reference/
+development.mdx
+snippets/
